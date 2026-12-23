@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f7;--card:#fff;--ink:#14213d;--muted:#4d5b76;--line:#c5d0e0;--accent:#0067b8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a2e;--card:#18253f;--ink:#e8eefb;--muted:#a9b7d2;--line:#304263;--accent:#5cc8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:60rem;margin:auto;padding:1.25rem}
+h1,h2,h3{font-family:"Pixelify Sans",system-ui,sans-serif;line-height:1.15;margin:.2em 0}
+h1{font-size:clamp(2.4rem,8vw,4.5rem)}
+a{color:var(--accent)}
+header{border:2px dashed var(--accent);padding:clamp(1.25rem,5vw,3rem);margin-bottom:2.5rem;
+ background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/2rem 2rem,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/2rem 2rem}
+header>*{background:var(--bg);width:fit-content;max-width:40rem;padding:0 .35rem}
+nav{display:flex;flex-wrap:wrap;gap:1rem}
+button{font:inherit;background:none;color:var(--ink);border:1px solid var(--line);padding:.3rem .9rem;margin:0 .4rem .4rem 0;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+article{background:var(--card);border:1px solid var(--line);padding:1.25rem;margin:1.25rem 0}
+article img{display:block;max-width:100%;height:auto;max-height:28rem;margin:0 auto 1rem}
+article video{display:block;width:100%;max-height:28rem;object-fit:contain;margin-bottom:1rem}
+.muted{color:var(--muted)}
+/* Digital world theme */
+:root{--bg:#e6f4ff;--card:#fff;--ink:#10204a;--muted:#465a85;--line:#a9cdee;--accent:#0058c4;--shell:#ff9d1e;--lcd:#cfe8b4;--lcdink:#1d3318}
+@media (prefers-color-scheme:dark){:root{--bg:#070f2b;--card:#101d45;--ink:#eaf3ff;--muted:#a8bde6;--line:#27457f;--accent:#53d8fb;--shell:#e98200}}
+body{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/2.5rem 2.5rem,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/2.5rem 2.5rem,var(--bg)}
+h2{background:var(--bg);width:fit-content;padding:0 .5rem}
+header{border:0;border-radius:2.5rem;background:var(--shell);padding:clamp(.8rem,3vw,1.5rem)}
+.screen{background:var(--lcd);color:var(--lcdink);border:6px solid #10204a;border-radius:1rem;padding:1.25rem;max-width:none;width:auto}
+.screen a{color:var(--lcdink);font-weight:700}
+.pet{display:block;width:5rem;height:5rem;fill:var(--lcdink);animation:hop 1.2s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.pet{animation:none}}
+article{border:3px solid var(--accent);border-radius:0 1.5rem;box-shadow:6px 6px 0 var(--line)}
+button{background:var(--card);border-radius:0 .7rem}
+#about{margin-bottom:2.5rem;background:var(--card);padding:1rem;border:3px solid var(--line)}
+article iframe{display:block;width:100%;aspect-ratio:16/9;border:0;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<main>
+<header id="top"></header>
+<section id="about"></section>
+<h2>Projects</h2>
+<div id="filters"></div>
+<div id="projects"></div>
+</main>
+<script src="content.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function add(parent, tag, text, props) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  Object.assign(el, props);
+  return parent.appendChild(el);
+}
+function links(parent, list) {
+  const nav = add(parent, "nav");
+  list.filter(l => l.url).forEach(l =>
+    add(nav, "a", l.label, { href: l.url, target: "_blank", rel: "noopener" }));
+}
+function show(type) {
+  $("projects").textContent = "";
+  PROJECTS.filter(p => type === "All" || p.type === type).forEach(p => {
+    const a = add($("projects"), "article");
+    const v = (p.vimeo || "").match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/|\?h=)?([0-9a-f]+)?/);
+    const y = (p.youtube || "").match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+    if (y) add(a, "iframe", "", { src: "https://www.youtube-nocookie.com/embed/" + y[1], title: p.title + " trailer", allow: "fullscreen; encrypted-media; picture-in-picture", referrerPolicy: "strict-origin-when-cross-origin", loading: "lazy" });
+    else if (v) add(a, "iframe", "", { src: "https://player.vimeo.com/video/" + v[1] + (v[2] ? "?h=" + v[2] : ""), title: p.title + " trailer", allow: "fullscreen; picture-in-picture", loading: "lazy" });
+    else if (p.video) add(a, "video", "", { src: p.video, controls: true, preload: "metadata", poster: p.image || "" });
+    else if (p.image) add(a, "img", "", { src: p.image, alt: p.title, loading: "lazy" });
+    add(a, "h3", p.title);
+    add(a, "div", [p.type, p.year].filter(Boolean).join(", "), { className: "muted" });
+    add(a, "p", p.summary);
+    if (p.myRole) add(a, "p", "My role: " + p.myRole);
+    if (p.tech.length) add(a, "p", "Built with " + p.tech.join(", "), { className: "muted" });
+    links(a, p.links);
+  });
+  [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b.textContent === type));
+}
+document.title = SITE.name + " | Portfolio";
+add($("top"), "h1", SITE.name);
+add($("top"), "h3", SITE.role);
+add($("top"), "p", SITE.intro);
+["All", ...new Set(PROJECTS.map(p => p.type))].forEach(t =>
+  add($("filters"), "button", t, { type: "button", onclick: () => show(t) }));
+// original pixel buddy wearing a VR headset
+const screen = document.createElement("div");
+screen.className = "screen";
+screen.innerHTML = '<svg class="pet" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h1v1H2zM7 1h1v1H7zM2 2h6v1H2zM1 3h8v1H1zM1 6h8v2H1zM2 8h2v2H2zM6 8h2v2H6zM0 4h1v2H0zM9 4h1v2H9z"/><path d="M1 4h8v2H6V5H4v1H1z"/></svg>';
+screen.append(...$("top").childNodes);
+$("top").append(screen);
+add($("about"), "h2", "About");
+add($("about"), "p", SITE.about);
+add($("about"), "p", SITE.skills.join(", "), { className: "muted" });
+links($("about"), SITE.links);
+show("All");
+</script>
+</body>
+</html>
