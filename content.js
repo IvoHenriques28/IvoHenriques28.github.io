@@ -93,5 +93,21 @@ const PROJECTS = [
             { label: "Watch the trailer", url: "https://www.youtube.com/watch?v=ieuXsWh4pYA" },
             { label: "Read the store page", url: "https://www.nintendo.com/us/store/products/traffix-switch/" }
         ]
+    },
+    {
+        title: "Timepunk",
+        type: "Game",
+        year: "Release date TBD",
+        summary: "PC action roguelike game similar to Vampire Survirors about enemies and powers from different time periods of history ",
+        myRole: "Programmed and implemented local co-op up to 4 players",
+        tech: ["Unity", "C#", "PC"],
+        image: "",
+        video: "",
+        vimeo: "",
+        youtube: "https://www.youtube.com/watch?v=p9Kon4wQWU0",
+        links: [
+            { label: "Watch the trailer", url: "https://www.youtube.com/watch?v=p9Kon4wQWU0" },
+            { label: "Read the store page", url: "https://store.steampowered.com/app/2091030/Timepunk/" }
+        ]
     }
 ];
